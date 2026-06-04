@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Cheat Sheet — Lectures 4–8</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    line-height: 1.4;
+    color: #1a1a1a;
+    background: #fff;
+    padding: 14px 16px;
+  }
+  .title {
+    font-family: Georgia, serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    border-bottom: 2px solid #1a1a1a;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    letter-spacing: 0.3px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 7px;
+  }
+  .col { display: flex; flex-direction: column; gap: 6px; }
+  .box {
+    border: 0.75px solid #999;
+    border-radius: 4px;
+    padding: 5px 6px;
+  }
+  .box-h {
+    font-family: Georgia, serif;
+    font-size: 10px;
+    font-weight: bold;
+    border-bottom: 0.5px solid #ccc;
+    margin-bottom: 3px;
+    padding-bottom: 2px;
+    color: #111;
+  }
+  .sub { font-size: 8.5px; color: #555; margin-top: 2px; }
+  .f {
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    background: #f4f4f4;
+    border-radius: 3px;
+    padding: 2px 4px;
+    display: block;
+    margin: 2px 0;
+  }
+  .row { display: flex; gap: 3px; align-items: baseline; flex-wrap: wrap; margin-top: 3px; }
+  .tag {
+    font-size: 7.5px;
+    background: #eee;
+    border: 0.5px solid #ccc;
+    border-radius: 2px;
+    padding: 1px 4px;
+    white-space: nowrap;
+  }
+  .tag-b { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+  .tag-g { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .tag-a { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+  .tag-r { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .li { font-size: 9px; padding-left: 10px; position: relative; margin: 1px 0; }
+  .li::before { content: "·"; position: absolute; left: 3px; }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 3px; }
+  .divider { border-top: 0.5px solid #ddd; margin: 4px 0; }
+  .hl { background: #fffbeb; border-radius: 3px; padding: 3px 5px; margin-top: 3px; }
+
+  @media print {
+    body { padding: 8px 10px; }
+    .cols { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="title">ML Cheat Sheet — Lectures 4–8 &nbsp;|&nbsp; Regularization · Unsupervised Learning · Neural Nets · Convolutions</div>
+
+<div class="cols">
+
+<!-- COL 1 -->
+<div class="col">
+
+  <div class="box">
+    <div class="box-h">Overfitting &amp; Why Regularize</div>
+    <div class="li">Minimizing training error alone → overfit, fails on test data</div>
+    <div class="li">Fix: add penalty term to loss function → regularization</div>
+    <div class="li">Also solves underdetermined problems (I &lt; J, more params than data)</div>
+    <div class="divider"></div>
+    <div class="sub">Cross-validation: split 80/20, train with many λ values, pick λ that minimizes test error. Scikit-Learn automates this.</div>
+  </div>
+
+  <div class="box">
+    <div class="box-h">Ridge Regression (L2)</div>
+    <span class="f">L = Σ(yᵢ − ŷᵢ)² + λ(w₁² + b²)</span>
+    <span class="f">Constrained form: w₁² + b² ≤ s²</span>
+    <span class="f">Normal equation: (XᵀX + λI)w = Xᵀy</span>
+    <div class="li">λ &gt; 0 adds "ridge" to diagonal → always solvable, even I &lt; J</div>
+    <div class="li">All coefficients shrink but none become exactly 0</div>
+    <div class="li">Larger λ → smaller coefficients (more bias, less variance)</div>
+    <div class="li">Geometry: loss ellipses meet L2 circle → solution</div>
+    <div class="li">Line-to-point example: w₁ = 2/(λ+5),  b = 1/(λ+5)</div>
+  </div>
+
+  <div class="box">
+    <div class="box-h">LASSO Regression (L1)</div>
+    <span class="f">L = Σ(yᵢ − ŷᵢ)² + λ(|w₁| + |b|)</span>
+    <span class="f">Constrained form: |w₁| + |b| ≤ s</span>
+    <div class="li">Diamond-shaped constraint → ellipse hits corner → exact zeros</div>
+    <div class="li">Sets some coefficients exactly to 0 (sparse / variable selection)</div>
+    <div class="li">Larger λ → slope goes to exactly 0 (flat line)</div>
+  </div>
+
+  <div class="box">
+    <div class="box-h">Elastic Net</div>
+    <span class="f">L = Σ(yᵢ−ŷᵢ)² + αλ(|w₁|+|b|) + (1−α)λ(w₁²+b²)</span>
+    <div class="row">
+      <span class="tag tag-r">α = 1 → pure LASSO</span>
+      <span class="tag tag-b">α = 0 → pure Ridge</span>
+    </div>
+    <div class="li">Blunts diamond corners → solution between ridge &amp; lasso</div>
+    <div class="li">Two hyperparams α and λ — both chosen via cross-validation</div>
+  </div>
+
+  <div class="box">
+    <div class="box-h">Lp Norms</div>
+    <span class="f">‖x‖ₚ = (Σ|xᵢ|ᵖ)^(1/p)</span>
+    <div class="vs">
+      <div>
+        <span class="tag tag-b">L2 (Euclidean)</span>
+        <span class="f">‖x‖₂ = √(Σxᵢ²)  → circle</span>
+      </div>
+      <div>
+        <span class="tag tag-g">L1 (Manhattan)</span>
+        <span class="f">‖x‖₁ = Σ|xᵢ|  → diamond</span>
+      </div>
+    </div>
+    <div class="li">L∞ = max(|x₁|,…,|xₙ|) → square</div>
+  </div>
+
+  <div class="box">
+    <div class="box-h">Data Standardization</div>
+    <span class="f">x̃ = (x − μₓ) / σₓ</span>
+    <span class="f">x = μₓ + x̃·σₓ  (inverse)</span>
+    <div class="li">x̃ measured in units of std dev above/below mean</div>
+    <div class="li">Critical for regularization — scale affects magnitude of weights</div>
+    <div class="li">Scikit-Learn: StandardScaler().fit_transform(X)</div>
+  </div>
+
+</div>
+
+<!-- COL 2 -->
+<div class="col">
+
+  <div class="box">
+    <div class="box-h">SVD — Singular Value Decomposition (= PCA)</div>
+    <span class="f">X = U S Vᵀ</span>
+    <div class="li">X: I×J data matrix (rows = cases, cols = variables)</div>
+    <div class="li">U: I×J orthogonal matrix (UᵀU = I)</div>
+    <div class="li">S: J×J diagonal, entries s₁ ≥ s₂ ≥ … ≥ sⱼ ≥ 0 (singular values)</div>
+    <div class="li">V: J×J orthogonal matrix</div>
+    <div class="li">Rank r = number of non-zero singular values</div>
+    <div class="divider"></div>
+    <div class="box-h" style="border:none;margin-bottom:2px;font-size:9px;">Fraction of Variation Explained</div>
+    <span class="f">mℓ = (s₁+s₂+…+sℓ) / (s₁+s₂+…+sⱼ)</span>
+    <div class="li">mⱼ = 1 always; choose ℓ where mℓ ≈ 0.8–0.9</div>
+    <div class="divider"></div>
+    <div class="box-h" style="border:none;margin-bottom:2px;font-size:9px;">Best Rank-ℓ Approximation</div>
+    <span class="f">X ≈ Uℓ Sℓ Vℓᵀ</span>
+    <div class="li">Uℓ: I×ℓ,  Sℓ: ℓ×ℓ,  Vℓ: J×ℓ</div>
+    <div class="li">Storage: ℓ(I+J+1) numbers vs original IJ</div>
+    <div class="li">Subtract column mean before SVD!</div>
+    <div class="li">Columns of V = "basis profiles"; rows of U = coordinates per case</div>
+  </div>
+
+  <div class="box">
+    <div class="box-h">K-Means Clustering</div>
+    <span class="f">L = Σₖ Σ(xᵢ∈Sₖ) ‖xᵢ − μₖ‖²</span>
+    <span class="f">μₖ = (1/Nₖ) Σ(xᵢ∈Sₖ) xᵢ   (cluster center)</span>
+    <div class="li">Assign each point xᵢ to cluster Sₖ (k = 1…K)</div>
+    <div class="li">Compute cluster center μₖ = mean of all points in Sₖ</div>
+    <div class="li">Repeat until L stops decreasing</div>
+    <div class="li">Must pick K — use L×K plot: find the K with clear minimum</div>
+    <div class="li">Re-run several times (not guaranteed global minimum)</div>
+    <div class="row">
+      <span class="tag">K-Medians: use median not mean</span>
+      <span class="tag">Hierarchical: nested sub-clusters</span>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="box-h">t-SNE</div>
+    <div class="li">Maps high-dim data → 2D/3D for visualization</div>
+    <div class="li">High-dim: model similarity with Gaussian (normal) distribution</div>
+    <div class="li">Low-dim: model similarity with Cauchy (t-distribution)</div>
+    <div class="li">Cauchy has heavy tails → spreads clusters apart visually</div>
+    <div class="li">Minimize KL-divergence between high-dim and low-dim distributions</div>
+    <div class="li">Perplexity ≈ 5–50: controls local vs global structure balance</div>
+    <div class="li">Tip: run SVD first, feed t-SNE the reduced Uℓ (ℓ ≈ 200)</div>
+    <div class="li">Not deterministic — same clusters, different layout each run</div>
+  </div>
+
+  <div class="box">
+    <div class="box-h">Unsupervised 3-Step Recipe</div>
+    <div class="li"><b>Step 1</b>: SVD on X → compute mℓ, pick ℓ where mℓ ≈ 0.8–0.9</div>
+    <div class="li"><b>Step 2</b>: Apply K-Means or t-SNE on Uℓ</div>
+    <div class="li"><b>Step 3</b>: Visualize, interpret patterns, apply supervised learning</div>
+    <div class="sub" style="margin-top:3px;">Can use full data for visualization even if Uℓ was used for clustering</div>
+  </div>
+
+  <div class="box">
+    <div class="box-h">The Artificial Neuron</div>
+    <span class="f">z = σ( b + Σⱼ wⱼ xⱼ )</span>
+    <div class="li">σ = activation function (gives nonlinearity)</div>
+    <div class="li">b = bias (threshold), wⱼ = weights on inputs xⱼ</div>
+    <div class="li">z = node value / hidden unit (fed to next layer)</div>
+    <div class="divider"></div>
+    <div class="box-h" style="border:none;margin-bottom:2px;font-size:9px;">Common Activation Functions</div>
+    <div class="vs">
+      <div>
+        <span class="f">Sigmoid: 1/(1+e^(-x))</span>
+        <span class="f">tanh(x)</span>
+        <span class="f">Step: 1 if x≥0 else 0</span>
+      </div>
+      <div>
+        <span class="f">ReLU: max(0, x)</span>
+        <span class="f">Leaky ReLU: max(0.1x, x)</span>
+        <span class="f">ELU: x≥0→x, x&lt;0→α(e^x−1)</span>
+      </div>
+    </div>
+    <div class="li">ReLU: default for hidden layers; Sigmoid/tanh: classification output</div>
+  </div>
+
+</div>
+
+<!-- COL 3 -->
+<div class="col">
+
+  <div class="box">
+    <div class="box-h">Feed-Forward Neural Network</div>
+    <span class="f">Hidden layer l: z⁽ˡ⁾ = σ(W⁽ˡ⁾ z⁽ˡ⁻¹⁾ + b⁽ˡ⁾)</span>
+    <span class="f">Output: ŷ = o(Wₒ z⁽ᴸ⁾ + bₒ)</span>
+    <div class="li">Deeper = more layers; Wider = more neurons per layer</div>
+    <div class="li">Params in 1-hidden-layer net: K(J+1) + (K+1)</div>
+    <div class="li">Dense/fully connected layer: every node connects to every next node</div>
+    <div class="row" style="margin-top:3px;">
+      <span class="tag tag-b">Regression: output = identity, loss = MSE</span>
+      <span class="tag tag-g">Classification: output = softmax, loss = cross-entropy</span>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="box-h">Training: Forward + Backward + Update</div>
+    <span class="f">Loss (regression): L = Σᵢ(yᵢ − ŷᵢ)²</span>
+    <div class="divider"></div>
+    <div class="box-h" style="border:none;margin-bottom:2px;font-size:9px;">Gradient Descent Update</div>
+    <span class="f">w_r^(n+1) = w_r^(n) − η · (∂L / ∂w_r)</span>
+    <div class="li">η = learning rate (auto-selected by optimizer)</div>
+    <div class="li">Epoch = one round of updates over a batch of data</div>
+    <div class="li">Batch = random subset of training cases per update</div>
+    <div class="li">Risk: local minima; η too large → won't converge</div>
+    <div class="divider"></div>
+    <div class="box-h" style="border:none;margin-bottom:2px;font-size:9px;">Backpropagation (chain rule)</div>
+    <span class="f">∂L/∂w = (∂L/∂ŷ) · (∂ŷ/∂z) · (∂z/∂w)</span>
+    <div class="li">Start at loss, work backwards layer by layer</div>
+    <div class="li">Reuse gradients already computed → efficient</div>
+    <div class="li">General: ∂f/∂x = (∂f/∂g)(∂g/∂x)  ← chain rule</div>
+  </div>
+
+  <div class="box">
+    <div class="box-h">NN Regularization (Weight Decay)</div>
+    <span class="f">L = Σ(yᵢ−ŷᵢ)² + λ₁‖w‖₁ + λ₂‖w‖₂</span>
+    <div class="li">L1: pushes some weights to exactly 0 (sparse)</div>
+    <div class="li">L2: shrinks all weights, none exactly 0</div>
+    <div class="li">λ₁, λ₂ ∈ [0, 0.1] — tune by trial and error per layer</div>
+    <span class="f">keras.regularizers.l1(0.1)</span>
+    <span class="f">keras.regularizers.l2(0.1)</span>
+    <span class="f">keras.regularizers.l1_l2(l1=0.05, l2=0.01)</span>
+  </div>
+
+  <div class="box">
+    <div class="box-h">Dropout</div>
+    <div class="li">Randomly zero out nodes with probability p during training</div>
+    <div class="li">Trains many random sub-networks → acts like an ensemble</div>
+    <div class="li">At inference: keep all nodes, multiply weights by p</div>
+    <div class="li">p ≈ 0.5 for hidden units; p ≈ 1.0 for input units</div>
+    <div class="li">Works well combined with weight decay + batch norm</div>
+    <span class="f">tf.keras.layers.Dropout(0.5)</span>
+  </div>
+
+  <div class="box">
+    <div class="box-h">Batch Normalization</div>
+    <div class="li">Normalizes outputs of each layer during training (per batch)</div>
+    <div class="li">Estimates mean μ and std σ per neuron → 2 extra trainable params</div>
+    <div class="li">Prevents one large activation dominating downstream layers</div>
+    <div class="li">No hyperparameter to set; add after any dense/conv layer</div>
+    <span class="f">tf.keras.layers.BatchNormalization()</span>
+  </div>
+
+  <div class="box">
+    <div class="box-h">Convolutions</div>
+    <span class="f">(F*G)_{m,n} = ΣᵢΣⱼ F_{m-i,n-j} · G_{i,j}</span>
+    <div class="li">Slide kernel G over image F → new image same size</div>
+    <div class="li">Same weights reused at every position → very few params</div>
+    <div class="li">Pad edges with zeros to preserve image dimensions</div>
+    <div class="vs" style="margin-top:3px;">
+      <div>
+        <span class="tag">Mean filter → blur</span>
+        <span class="f">G = (1/9)·[[1,1,1],[1,1,1],[1,1,1]]</span>
+      </div>
+      <div>
+        <span class="tag">Laplacian → edges</span>
+        <span class="f">G = (1/h²)·[[0,1,0],[1,−4,1],[0,1,0]]</span>
+      </div>
+    </div>
+    <div class="li">In CNN: kernel weights are trained by backprop (9 params for 3×3)</div>
+    <div class="li">CNN architecture: [Conv+ReLU → Pool] × N → Flatten → Dense</div>
+  </div>
+
+  <div class="box" style="background:#fffbeb;">
+    <div class="box-h">Quick Reference: When to Use What</div>
+    <div class="row">
+      <span class="tag tag-b">Ridge: shrink all, keep all vars</span>
+      <span class="tag tag-g">LASSO: zero out irrelevant vars</span>
+      <span class="tag tag-a">Elastic net: between both</span>
+      <span class="tag tag-b">SVD: reduce dims, find structure</span>
+      <span class="tag tag-g">K-Means: natural groupings</span>
+      <span class="tag tag-a">t-SNE: visualize high-dim clusters</span>
+      <span class="tag tag-r">Dropout: main NN regularizer</span>
+      <span class="tag">BatchNorm: stabilize training</span>
+      <span class="tag">CNN: images, spatial data</span>
+    </div>
+  </div>
+
+</div>
+</div>
+
+</body>
+</html>
